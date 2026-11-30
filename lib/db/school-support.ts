@@ -429,7 +429,7 @@ export async function rescheduleAppointment(
     `;
     if (!current[0] || !['pending','confirmed'].includes(current[0].status)) return false;
     const contact = await tx<{ contact_modes: ContactMode[]; is_active: boolean; is_verified: boolean; intake_status: IntakeStatus }[]>`
-      select contact_modes,is_active,is_verified,intake_status from school_support_contacts where id=${current[0].contact_id}
+      select contact_modes,is_active,is_verified,intake_status from school_support_contacts where id=${current[0].contact_id} for share
     `;
     if (!contact[0]?.is_active || !contact[0].is_verified || !['accepting','limited'].includes(contact[0].intake_status)) {
       throw new Error('Hồ sơ hiện không nhận lịch thay đổi trực tuyến. Hãy liên hệ nhà trường.');
