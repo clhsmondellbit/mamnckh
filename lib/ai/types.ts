@@ -7,6 +7,7 @@ import type {
 
 export interface ModelInput {
   assistantModule?: import('@/lib/ai/orchestrator').AssistantModule;
+  assistantMode?: import('@/lib/ai/modes').ConversationMode;
   message: string;
   history: ChatHistoryMessage[];
   supportLevel: Exclude<SupportLevel, 'red'>;

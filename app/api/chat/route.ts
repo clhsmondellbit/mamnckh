@@ -1,5 +1,6 @@
 import { getChatProvider, getSafetyProvider } from '@/lib/ai';
 import { orchestrateSupportRequest } from '@/lib/ai/orchestrator';
+import { selectConversationHistory } from '@/lib/ai/context';
 import {
   getProviderUnavailableMessage,
   getRedSafetyMessage,
@@ -42,14 +43,6 @@ function response(
 }
 
 export async function POST(request: NextRequest) {
-  const limit = checkRateLimit(requestRateLimitKey(request, 'chat'), 12, 10 * 60 * 1000);
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: 'Bạn đã gửi khá nhiều tin nhắn. Hãy thử lại sau ít phút.' },
-      { status: 429, headers: { ...noStoreHeaders(), 'Retry-After': String(limit.retryAfterSeconds) } },
-    );
-  }
-
   let payload: z.infer<typeof requestSchema>;
   try {
     payload = requestSchema.parse(await readJsonRequest(request, 20 * 1024));
@@ -61,10 +54,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const deterministic = classifySafety(payload.message);
+  const history = selectConversationHistory(payload.history);
+  const deterministic = classifySafety(
+    payload.message,
+    history.map((turn) => turn.content),
+  );
   if (deterministic.level === 'red') {
     // The deterministic urgent path intentionally does not call an AI provider.
     return response(getRedSafetyMessage(schoolSupportConfig), 'red', false);
+  }
+
+  // Never let the normal provider rate limit suppress deterministic RED
+  // guidance. RED is local, bounded work and does not invoke paid providers.
+  const limit = checkRateLimit(requestRateLimitKey(request, 'chat'), 12, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Bạn đã gửi khá nhiều tin nhắn. Hãy thử lại sau ít phút.' },
+      { status: 429, headers: { ...noStoreHeaders(), 'Retry-After': String(limit.retryAfterSeconds) } },
+    );
   }
 
   let supportLevel: Exclude<ChatApiResponse['supportLevel'], 'red'> = deterministic.level;
@@ -80,9 +87,10 @@ export async function POST(request: NextRequest) {
     const orchestration = orchestrateSupportRequest(payload.message, payload.topicHint);
     const output = await getChatProvider().generate({
       message: payload.message,
-      history: payload.history as ChatHistoryMessage[],
+      history: history as ChatHistoryMessage[],
       supportLevel,
       assistantModule: orchestration.module,
+      assistantMode: orchestration.mode,
       topicHint: orchestration.topicHint,
       schoolSupport: schoolSupportConfig,
     });

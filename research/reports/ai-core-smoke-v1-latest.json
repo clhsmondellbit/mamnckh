@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-11-30T10:27:24.068Z",
+  "nodeVersion": "v22.16.0",
+  "typescriptVersion": "5.8.3",
+  "testKind": "isolated-runtime-smoke-not-vitest",
+  "sampleCount": 12,
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "context excludes non-user roles and bounds the character budget",
+      "passed": true
+    },
+    {
+      "name": "context zero-turn boundary returns an empty array",
+      "passed": true
+    },
+    {
+      "name": "orchestrator selects human support over routine school-topic cues",
+      "passed": true
+    },
+    {
+      "name": "orchestrator selects study support and a bounded topic hint",
+      "passed": true
+    },
+    {
+      "name": "explicit human-support intent outranks a stale topic selection",
+      "passed": true
+    },
+    {
+      "name": "topic selection is runtime-only and can route friend communication",
+      "passed": true
+    },
+    {
+      "name": "prompt does not promote free-form school instructions",
+      "passed": true
+    },
+    {
+      "name": "provider config requires key and HTTPS for remote production endpoints",
+      "passed": true
+    },
+    {
+      "name": "resource retrieval ranks title matches without claiming vector RAG",
+      "passed": true
+    },
+    {
+      "name": "circuit breaker opens after three failing operations",
+      "passed": true
+    },
+    {
+      "name": "OpenAI-compatible adapter extracts text and makes a no-store request",
+      "passed": true
+    },
+    {
+      "name": "adapter retries one transient 503 and then succeeds",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Uses TypeScript transpileModule and a lightweight runtime loader; it is not a full semantic typecheck or Vitest run.",
+    "Provider interactions use a mocked fetch response; no real AI provider, credential, network call, or student data is used.",
+    "Circuit breaker and telemetry are process-local and do not prove multi-instance reliability."
+  ]
+}

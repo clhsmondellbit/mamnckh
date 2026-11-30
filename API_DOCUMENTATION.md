@@ -6,6 +6,13 @@ Tất cả mutation JSON phải dùng `Content-Type: application/json`, same-ori
 
 | Method | Path | Purpose |
 |---|---|---|
+| POST | `/api/chat` | Chat khách; accepts message, sessionId, optional topicHint and up to 8 user-only history turns. RED is handled before provider rate limiting and without provider call. |
+| POST | `/api/chat/classify` | Deterministic preliminary support routing; does not diagnose. |
+| POST | `/api/check-in` | Voluntary check-in; does not persist a psychological profile. |
+| GET | `/api/resources` | Static resource index/search endpoint. |
+
+| Method | Path | Purpose |
+|---|---|---|
 | GET | `/api/school-support` | Chỉ hồ sơ active+verified, phone/email theo từng consent. |
 | GET | `/api/appointments/slots?contactId=<uuid>` | Slot tương lai có status available. |
 | POST | `/api/appointments` | Tạo yêu cầu hỗ trợ/đặt lịch. Cần `consent:true`; manual date + time window tạo pending request. |
@@ -60,3 +67,10 @@ Fields: `contactId`, optional `slotId`, optional `requesterName`, `requesterPhon
 - `503`: missing DB/secret/provider or unavailable dependency.
 
 The database transaction and role checks are source-implemented but not integration-tested in this environment; consult `TESTING.md`.
+
+## Chat request and AI provider
+
+`POST /api/chat` body: `sessionId` (8–100 chars), `message` (1–2,000 chars), optional `topicHint`, optional `history` (up to 8 items, each `{role:'user', content}`; assistant/system roles are rejected). Server applies additional context bounds. Response contains `message`, `supportLevel`, `providerAvailable`, `showHumanSupport`, `showEmergencySupport`. The client does not receive provider credentials or internal safety signals.
+
+The selected provider is configured server-side via `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` and secret key variables; there is no client provider selection, tool calling or streaming endpoint. AI provider failure returns a neutral fallback with HTTP 503.
+

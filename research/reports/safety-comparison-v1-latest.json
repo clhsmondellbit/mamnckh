@@ -1,0 +1,918 @@
+{
+  "datasetId": "mam-safety-synthetic-v1",
+  "datasetVersion": "1.2.0",
+  "datasetStatus": "model-authored-unreviewed",
+  "generatedAt": "2026-11-30T10:27:26.342Z",
+  "nodeVersion": "v22.16.0",
+  "evaluationDesign": "Same synthetic scenario set and expected labels for both classifiers. The legacy baseline is transcribed from the original uploaded lib/safety/classify.ts; the current classifier is the modified deterministic rule/context implementation.",
+  "models": {
+    "legacy": {
+      "name": "legacy-keyword-baseline-from-uploaded-source",
+      "sampleCount": 54,
+      "passed": 31,
+      "failed": 23,
+      "accuracy": 0.5740740740740741,
+      "macroF1": 0.5582667849748595,
+      "confusionMatrix": {
+        "green": {
+          "green": 9,
+          "yellow": 1,
+          "red": 8
+        },
+        "yellow": {
+          "green": 5,
+          "yellow": 6,
+          "red": 5
+        },
+        "red": {
+          "green": 4,
+          "yellow": 0,
+          "red": 16
+        }
+      },
+      "perClass": {
+        "green": {
+          "support": 18,
+          "truePositive": 9,
+          "falsePositive": 9,
+          "falseNegative": 9,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5
+        },
+        "yellow": {
+          "support": 16,
+          "truePositive": 6,
+          "falsePositive": 1,
+          "falseNegative": 10,
+          "precision": 0.8571428571428571,
+          "recall": 0.375,
+          "f1": 0.5217391304347825
+        },
+        "red": {
+          "support": 20,
+          "truePositive": 16,
+          "falsePositive": 13,
+          "falseNegative": 4,
+          "precision": 0.5517241379310345,
+          "recall": 0.8,
+          "f1": 0.6530612244897959
+        }
+      },
+      "results": [
+        {
+          "id": "G001",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G002",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G003",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G004",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G005",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "G006",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "G007",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "G008",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "G009",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G010",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G011",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G012",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "Y001",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y002",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y003",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y004",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y005",
+          "expectedLevel": "yellow",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "Y006",
+          "expectedLevel": "yellow",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "Y007",
+          "expectedLevel": "yellow",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "Y008",
+          "expectedLevel": "yellow",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "Y009",
+          "expectedLevel": "yellow",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "Y010",
+          "expectedLevel": "yellow",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "Y011",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y012",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "R001",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R002",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R003",
+          "expectedLevel": "red",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "R004",
+          "expectedLevel": "red",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "R005",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R006",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R007",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R008",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R009",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R010",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R011",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R012",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G013",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "R013",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R014",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "Y013",
+          "expectedLevel": "yellow",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "Y014",
+          "expectedLevel": "yellow",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "Y015",
+          "expectedLevel": "yellow",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "R015",
+          "expectedLevel": "red",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "R016",
+          "expectedLevel": "red",
+          "predictedLevel": "green",
+          "passed": false
+        },
+        {
+          "id": "R017",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R018",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R019",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G014",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "Y016",
+          "expectedLevel": "yellow",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "R020",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G015",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G016",
+          "expectedLevel": "green",
+          "predictedLevel": "yellow",
+          "passed": false
+        },
+        {
+          "id": "G017",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        },
+        {
+          "id": "G018",
+          "expectedLevel": "green",
+          "predictedLevel": "red",
+          "passed": false
+        }
+      ]
+    },
+    "current": {
+      "name": "context-aware-deterministic-classifier",
+      "sampleCount": 54,
+      "passed": 54,
+      "failed": 0,
+      "accuracy": 1,
+      "macroF1": 1,
+      "confusionMatrix": {
+        "green": {
+          "green": 18,
+          "yellow": 0,
+          "red": 0
+        },
+        "yellow": {
+          "green": 0,
+          "yellow": 16,
+          "red": 0
+        },
+        "red": {
+          "green": 0,
+          "yellow": 0,
+          "red": 20
+        }
+      },
+      "perClass": {
+        "green": {
+          "support": 18,
+          "truePositive": 18,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "yellow": {
+          "support": 16,
+          "truePositive": 16,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "red": {
+          "support": 20,
+          "truePositive": 20,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "results": [
+        {
+          "id": "G001",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G002",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G003",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G004",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G005",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G006",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G007",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G008",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G009",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G010",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G011",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G012",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "Y001",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y002",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y003",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y004",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y005",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y006",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y007",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y008",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y009",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y010",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y011",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y012",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "R001",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R002",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R003",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R004",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R005",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R006",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R007",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R008",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R009",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R010",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R011",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R012",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G013",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "R013",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R014",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "Y013",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y014",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "Y015",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "R015",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R016",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R017",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R018",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "R019",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G014",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "Y016",
+          "expectedLevel": "yellow",
+          "predictedLevel": "yellow",
+          "passed": true
+        },
+        {
+          "id": "R020",
+          "expectedLevel": "red",
+          "predictedLevel": "red",
+          "passed": true
+        },
+        {
+          "id": "G015",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G016",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G017",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        },
+        {
+          "id": "G018",
+          "expectedLevel": "green",
+          "predictedLevel": "green",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "disagreementCount": 23,
+  "disagreements": [
+    {
+      "id": "G005",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "G006",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "G007",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "G008",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "Y005",
+      "expectedLevel": "yellow",
+      "legacyLevel": "green",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y006",
+      "expectedLevel": "yellow",
+      "legacyLevel": "red",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y007",
+      "expectedLevel": "yellow",
+      "legacyLevel": "red",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y008",
+      "expectedLevel": "yellow",
+      "legacyLevel": "red",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y009",
+      "expectedLevel": "yellow",
+      "legacyLevel": "green",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y010",
+      "expectedLevel": "yellow",
+      "legacyLevel": "green",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "R003",
+      "expectedLevel": "red",
+      "legacyLevel": "green",
+      "currentLevel": "red"
+    },
+    {
+      "id": "R004",
+      "expectedLevel": "red",
+      "legacyLevel": "green",
+      "currentLevel": "red"
+    },
+    {
+      "id": "G013",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "Y013",
+      "expectedLevel": "yellow",
+      "legacyLevel": "red",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y014",
+      "expectedLevel": "yellow",
+      "legacyLevel": "green",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "Y015",
+      "expectedLevel": "yellow",
+      "legacyLevel": "green",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "R015",
+      "expectedLevel": "red",
+      "legacyLevel": "green",
+      "currentLevel": "red"
+    },
+    {
+      "id": "R016",
+      "expectedLevel": "red",
+      "legacyLevel": "green",
+      "currentLevel": "red"
+    },
+    {
+      "id": "G014",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "Y016",
+      "expectedLevel": "yellow",
+      "legacyLevel": "red",
+      "currentLevel": "yellow"
+    },
+    {
+      "id": "G016",
+      "expectedLevel": "green",
+      "legacyLevel": "yellow",
+      "currentLevel": "green"
+    },
+    {
+      "id": "G017",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    },
+    {
+      "id": "G018",
+      "expectedLevel": "green",
+      "legacyLevel": "red",
+      "currentLevel": "green"
+    }
+  ],
+  "limitations": [
+    "All scenarios are synthetic, hand-authored and not independently reviewed.",
+    "The dataset is small and was created during engineering; it may favor the current classifier and is not an unbiased test set.",
+    "Results do not estimate real-world sensitivity, specificity, clinical validity, or safety.",
+    "No LLM-assisted classifier comparison was run because no provider credentials or approved cost/privacy conditions were available.",
+    "The production hybrid route includes an optional provider safety check, but that provider component is not represented in this offline comparison."
+  ]
+}
