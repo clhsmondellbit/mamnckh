@@ -14,11 +14,11 @@ Bản này bổ sung School Support Center có danh bạ lưu trong PostgreSQL, 
 
 - Chat khách; chỉ gửi các lượt người dùng trước đó làm ngữ cảnh, tối đa 8 lượt; không gửi lịch sử assistant do trình duyệt tự khai báo.
 - Safety checks trước/sau khi gọi AI; tình huống nghiêm trọng dùng nhánh hướng dẫn xác định và không chờ AI.
-- AI Orchestrator chọn một trong 8 chế độ hội thoại (lắng nghe, phản tư, phân tích, cân nhắc lựa chọn, giao tiếp, hỗ trợ học tập, tài nguyên, kết nối người thật); ý định rõ trong câu nhắn ưu tiên hơn topic chip.
+- AI Orchestrator chọn prompt chuyên biệt trong một provider chung: chat, hỗ trợ học tập, cảm xúc, phản tư, giao tiếp, kiến thức, hướng dẫn tìm người hỗ trợ.
 - Check-in cảm xúc không tạo hồ sơ tâm lý.
-- Thư viện nội dung hiện có, tìm kiếm tiếng Việt không phân biệt dấu và xếp hạng kết quả theo mức khớp tiêu đề/tóm tắt/chủ đề/nội dung; không phải Vector RAG và chưa có citation provenance.
+- Thư viện nội dung hiện có, tìm kiếm không phân biệt dấu và bookmark lưu cục bộ.
 - Công cụ grounding, chia nhỏ nhiệm vụ, phản tư ngắn; không tự chấm điểm học sinh.
-- Nhật ký phản tư local-only trong `localStorage`; không mã hóa phía trình duyệt và không tự gửi vào AI context/School Support Center. Không dùng trên thiết bị chung hoặc thiết bị không kiểm soát.
+- Nhật ký phản tư local-only trong trình duyệt; không được tự động gửi vào AI context hoặc School Support Center.
 - School Support Center: danh bạ chỉ gồm hồ sơ được xác minh; gọi điện bằng `tel:`, copy số, tìm kiếm/lọc, gửi yêu cầu và đặt lịch.
 - Counselor/staff dashboard: hàng đợi yêu cầu theo hồ sơ được phân công, mở slot, xác nhận/từ chối/hoàn tất.
 - Admin: quản lý hồ sơ và tài khoản nhân sự, xác minh/thu hồi xác minh, audit log.
@@ -29,7 +29,7 @@ Các phần chưa triển khai đầy đủ (CMS nội dung, RAG, push notificat
 
 - Next.js App Router, React, TypeScript.
 - PostgreSQL qua `postgres` tagged-template queries.
-- AI provider adapter tương thích OpenAI Chat Completions; giữ OpenRouter và cho phép cấu hình endpoint tương thích qua env. Có timeout, retry giới hạn, response size cap và circuit breaker process-local.
+- AI provider API tương thích OpenAI/OpenRouter (tùy cấu hình).
 - Zod validation, Vitest.
 - AES-256-GCM cho dữ liệu riêng tư của yêu cầu hỗ trợ; scrypt cho mật khẩu nhân sự.
 
@@ -48,24 +48,21 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Mở `http://localhost:3000`. Nếu không có key tương ứng với `AI_PROVIDER`, ứng dụng không giả lập AI; API trả thông báo provider chưa khả dụng. Các trang tĩnh, công cụ và thư viện vẫn hoạt động. Danh bạ trực tuyến yêu cầu PostgreSQL và migration.
+Mở `http://localhost:3000`. Nếu không có `OPENROUTER_API_KEY`, ứng dụng không giả lập AI; API trả thông báo provider chưa khả dụng. Các trang tĩnh, công cụ và thư viện vẫn hoạt động. Danh bạ trực tuyến yêu cầu PostgreSQL và migration.
 
 ## Cấu hình môi trường
 
 | Biến | Ý nghĩa |
 |---|---|
-| `AI_PROVIDER` | `openrouter` (mặc định) hoặc `openai-compatible`. |
-| `OPENROUTER_API_KEY` / `AI_API_KEY` | Secret provider, chỉ server-side; `AI_API_KEY` dành cho endpoint tương thích hoặc fallback cho OpenRouter. |
-| `AI_BASE_URL`, `AI_MODEL`, `SAFETY_MODEL` | Endpoint và model được operator chọn; endpoint từ xa phải HTTPS ở production. |
-| `AI_TIMEOUT_MS`, `AI_MAX_OUTPUT_TOKENS` | Timeout và giới hạn output có clamp trong code. |
+| `OPENROUTER_API_KEY` | Secret AI provider, chỉ server-side. |
+| `AI_BASE_URL`, `AI_MODEL`, `SAFETY_MODEL` | Provider endpoint và model được operator chọn. |
 | `ENABLE_STAFF_DASHBOARD=true` | Bật các API staff/School Support Center; cần đồng thời có `DATABASE_URL`, `AUTH_SECRET` hợp lệ và `DATA_ENCRYPTION_KEY` Base64 đúng 32 bytes. |
 | `DATABASE_URL` | PostgreSQL connection string. |
 | `AUTH_SECRET` | HMAC session secret tối thiểu 32 ký tự; dùng random secret. |
 | `DATA_ENCRYPTION_KEY` | Base64 của đúng 32 bytes ngẫu nhiên cho dữ liệu yêu cầu hỗ trợ. Mất key thì không giải mã được dữ liệu đang lưu. |
 | `CRON_SECRET` | Secret dài, ngẫu nhiên cho endpoint dọn dữ liệu định kỳ. |
 | `APP_URL` | Public origin chính xác; HTTPS khi production, không có path. |
-| `SCHOOL_SUPPORT_CONFIG_JSON` | Cấu hình legacy cho metadata trường/đầu mối; **không** phải danh bạ public đã xác minh. Chỉ một số metadata giới hạn được đưa vào prompt. |
-| `SCHOOL_ESCALATION_INSTRUCTIONS` | Legacy config; không còn được hiển thị trong phản hồi RED vì chưa có workflow xác minh protocol an toàn. |
+| `SCHOOL_SUPPORT_CONFIG_JSON` | Cấu hình hướng dẫn an toàn/escalation cho AI; **không** phải danh bạ công khai. |
 
 Tạo secret ví dụ trên máy tin cậy:
 
@@ -147,9 +144,3 @@ Không đánh dấu PASS nếu chưa thực sự chạy. Tình trạng lần ki�
 - Cấu hình scheduler hằng ngày để gọi retention endpoint; không cấu hình scheduler thì cleanup không tự chạy.
 
 Xem `SECURITY_AUDIT.md`, `docs/PRIVACY.md`, `docs/SAFETY.md`.
-
-## Safety và trạng thái nâng cấp 2026-11-30
-
-Bộ phân loại tín hiệu dùng normalization tiếng Việt và heuristic ngữ cảnh rule-based; kết quả nội bộ chỉ điều hướng luồng hỗ trợ, không phải chẩn đoán hoặc thang sàng lọc được kiểm định. AI Core nay có mode routing, ephemeral context manager, OpenAI-compatible provider adapter, timeout/retry/circuit breaker và aggregate-only telemetry. Local resource search đã được xếp hạng nhưng chưa phải RAG. Safety corpus có 54 tình huống tổng hợp chưa được chuyên gia rà soát; AI Core smoke 12/12 và policy smoke 9/9 là kiểm tra cô lập, không thay Vitest. Xem `docs/FULL_UPGRADE_REPORT.md`, `docs/SAFETY.md` và `research/README.md`.
-
-`next@16.3.8` và `react@19.0.0` vẫn là release blocker trong archive này. Bản vá chưa được thực hiện vì môi trường không truy cập npm registry để cài dependency và đồng bộ lockfile. Không public deploy trước khi xử lý mục này, xác minh runtime React Server Components và chạy lại full verification.
