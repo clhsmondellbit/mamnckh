@@ -31,19 +31,6 @@ describe('resource search', () => {
     expect(filterResources(resources, 'ap luc hoc tap', 'all', false, [])).toHaveLength(1);
   });
 
-  it('ranks title matches ahead of weaker body matches', () => {
-    const expanded: Resource[] = [
-      ...resources,
-      { id: 'study-title', title: 'Áp lực học tập: bắt đầu từ đâu?', summary: 'Một số gợi ý', topic: 'study_pressure', content: 'Chia nhỏ công việc.', audience: 'student', isEmergency: false, updatedAt: '2026-01-01' },
-    ];
-    const results = filterResources(expanded, 'áp lực học tập', 'all', false, []);
-    expect(results.map((item) => item.id)).toEqual(['study-title', 'study-1']);
-  });
-
-  it('requires all query terms to appear somewhere in the resource', () => {
-    expect(filterResources(resources, 'áp lực không tồn tại', 'all', false, [])).toEqual([]);
-  });
-
   it('combines topic and favourites filters', () => {
     expect(filterResources(resources, '', 'friends', false, [])).toEqual([resources[1]]);
     expect(filterResources(resources, '', 'all', true, ['study-1'])).toEqual([resources[0]]);

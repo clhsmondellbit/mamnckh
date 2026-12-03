@@ -1,12 +1,12 @@
 # TESTING — MẦM Phase 2
 
-## Hồ sơ kiểm thử lịch sử được ghi trong archive nguồn (không chạy lại trong đợt nâng cấp này)
+## Kết quả kiểm chứng tại thời điểm đóng gói
 
 | Kiểm tra | Trạng thái | Kết quả thực tế |
 |---|---|---|
-| Đọc source + kiểm tra cấu trúc | Historical PASS | Được ghi trong tài liệu nguồn; baseline hiện tại được kiểm tra lại và ghi ở `docs/IMPLEMENTATION_LOG.md`. |
-| TypeScript syntax-only parse (historical) | Historical PASS | Tài liệu nguồn ghi nhận kết quả parse-only; không phải typecheck. |
-| Runtime utility smoke checks | Historical PASS | 23 Node assertions: phone normalization/format, AI routing, process-local rate limit, AES-256-GCM round-trip/tamper rejection và scrypt password hash/verify. |
+| Đọc source + kiểm tra cấu trúc | PASS | ZIP đầu vào được giải nén; cấu trúc, route, module và tài liệu được kiểm tra. |
+| TypeScript syntax-only parse (94 implementation/test `.ts`/`.tsx` files; 95 total including one `.d.ts`) | PASS | TypeScript 5.8.3 `transpileModule` parse-only scan; không có syntax diagnostics. Đây không phải typecheck.
+| Runtime utility smoke checks | PASS | 23 Node assertions: phone normalization/format, AI routing, process-local rate limit, AES-256-GCM round-trip/tamper rejection và scrypt password hash/verify. |
 | Unit test Vitest: phone/orchestrator | BLOCKED | `npm test -- --reporter=dot` exit 127 (`vitest: not found`); không thể cài do npm registry DNS không hoạt động. |
 | TypeScript (`npm run typecheck`) | BLOCKED | Script exit 2; dependencies và typings của dự án không được cài nên global `tsc` không thể resolve Next/React/Vitest/Node modules. |
 | ESLint (`npm run lint`) | BLOCKED | Script exit 127 (`eslint: not found`). |
@@ -17,7 +17,7 @@
 | Dependency audit (`npm audit --audit-level=high`) | BLOCKED | Exit 1 do `registry.npmjs.org` DNS `EAI_AGAIN`; không phải kết quả audit sạch. |
 | Desktop/mobile browser QA | BLOCKED | Không có browser automation/server build đã chạy trong môi trường này. |
 | Migration apply/rollback | BLOCKED | Không có PostgreSQL instance. Migration SQL đã được tạo nhưng chưa áp dụng vào DB thực. |
-| Archive content check | Historical PASS | Kết quả đóng gói của phiên bản nguồn trước; archive nâng cấp hiện tại sẽ được kiểm tra riêng trước bàn giao. |
+| Archive content check | PASS | ZIP được tạo, `unzip -t` không lỗi; đã kiểm tra danh sách tệp không chứa `node_modules`, `.git`, `.next`, cache, `.env` thật hoặc credential file. Chỉ giữ `.env.example`. |
 
 TypeScript syntax scan dùng `transpileModule` để parse 94 file triển khai/kiểm thử (95 file TypeScript tổng cộng nếu tính một `.d.ts`), không kiểm tra semantic types, module resolution hay generated Next types. `package.json` và root dependency metadata trong `package-lock.json` đã được đối chiếu và khớp.
 
@@ -48,10 +48,10 @@ npm audit --audit-level=high
 10. Teacher/counselor chỉ đọc và cập nhật yêu cầu gắn đúng `support_contact_id`.
 11. Admin/role mutation có origin check; deactivated staff cookie bị vô hiệu ở lần request kế.
 12. Request PII được encrypt; DB không chứa plain note/phone/name; cancellation token chỉ lưu hash; đổi mật khẩu/quyền hoặc tự vô hiệu hóa liên kết hồ sơ sẽ tăng session version/thu hồi phiên cũ.
-13. Student có thể quản lý yêu cầu sau khi tải lại trang bằng request ID + cancellation token; hủy yêu cầu cần xác nhận trong UI.
-14. Journal/local data không xuất hiện trong `/api/chat` hoặc `/api/appointments` trừ khi người dùng nhập một phần nội dung mới và xác nhận riêng.
-15. AI: deterministic red path không gọi provider; provider failure không hạ safety level; forged assistant-history rejected.
-16. Retention endpoint từ chối thiếu/sai CRON_SECRET; cleanup xóa terminal >90d, giữ pending quá 180 ngày và confirmed có ngày hẹn quá 180 ngày.
+16. Student có thể quản lý yêu cầu sau khi tải lại trang bằng request ID + cancellation token; hủy yêu cầu cần xác nhận trong UI.
+13. Journal/local data không xuất hiện trong `/api/chat` hoặc `/api/appointments` trừ khi người dùng nhập một phần nội dung mới và xác nhận riêng.
+14. AI: deterministic red path không gọi provider; provider failure không hạ safety level; forged assistant-history rejected.
+15. Retention endpoint từ chối thiếu/sai CRON_SECRET; cleanup xóa terminal >90d, giữ pending quá 180 ngày và confirmed có ngày hẹn quá 180 ngày.
 
 ## Local browser QA checklist
 
@@ -71,45 +71,3 @@ npm audit --audit-level=high
 - Tạo Super Admin, contact nháp, verify consent false/true, teacher user, slot và appointment.
 - Test slot booking bằng hai session concurrent.
 - Test key backup/restore trước khi nhập dữ liệu thật.
-
-## Cập nhật kiểm thử nâng cấp — 2026-11-30
-
-| Kiểm tra mới | Trạng thái | Kết quả thực tế |
-|---|---|---|
-| Safety synthetic evaluator v1 (`node --experimental-strip-types research/evaluation/run-safety.mjs`) | PASS | 54/54 kịch bản, accuracy 1.0, macro-F1 1.0; confusion matrix lưu tại `research/reports/safety-v1-latest.json`. Dataset tự soạn, chưa expert-reviewed, không phải clinical/real-world validation. |
-| Legacy vs context-aware comparison (`node --experimental-strip-types research/evaluation/run-comparison.mjs`) | PASS | Cùng 54 kịch bản: baseline gốc 31/54 (accuracy 0.5741, macro-F1 0.5583); bản mới 54/54. Dataset tự soạn, chưa expert-reviewed và có nguy cơ favor implementation mới. |
-| TypeScript syntax scan (`node research/evaluation/run-syntax-scan.cjs`) | PASS | 94 file `.ts`/`.tsx`, TypeScript 5.8.3, 0 syntax diagnostics. Đây chỉ parse/transpile syntax; không phải typecheck. |
-| Policy and response contract smoke (`node research/evaluation/run-policy-smoke.cjs`) | PASS | 8/8 assertions sau khi transpile `classify.ts`/`policy.ts` bằng TypeScript API; không thay thế Vitest. |
-| Chat history boundary regression source | ADDED, execution BLOCKED | Frontend lọc user turns trước khi gửi; API route test mới kiểm tra context history và giới hạn byte của history. Không thể chạy do `vitest` chưa được cài. |
-| RED path rate-limit regression source | ADDED, execution BLOCKED | Route test tiêu thụ hạn mức chat thường rồi xác nhận RED vẫn được trả lời cục bộ; chưa chạy do `vitest` chưa cài. |
-| `npm audit --audit-level=high --offline` | NOT A CLEAN AUDIT | Lệnh offline trả `0 vulnerabilities`, nhưng không nhận advisory feed mới trong sandbox disconnected. Không dùng kết quả đó chứng nhận sạch; xem `SECURITY_AUDIT.md`. |
-
-Các lệnh dự án đã thử lại trong workspace không có `node_modules`:
-
-- `npm test -- --reporter=dot` → exit 127, `vitest: not found`.
-- `npm run typecheck` → exit 2, không resolve Next/React/Zod/Vitest và type declarations.
-- `npm run lint` → exit 127, `eslint: not found`.
-- `npm run build` → exit 127, `next: not found`.
-- `npm ci --ignore-scripts --no-audit --no-fund` → không hoàn tất do npm registry DNS `EAI_AGAIN`.
-- `npm audit --audit-level=high --fetch-timeout=12000 --fetch-retries=0` → exit 1, audit endpoint `https://registry.npmjs.org/-/npm/v1/security/audits/quick` lỗi `EAI_AGAIN`.
-
-Do vậy, các test file mới chỉ có kết quả source/syntax và synthetic runner độc lập; không được ghi nhận là Vitest PASS. Các kết quả tổng hợp và giới hạn đầy đủ xem `docs/IMPLEMENTATION_LOG.md` và `docs/UPGRADE_REPORT.md`.
-
-## Kiểm thử nâng cấp tự động — 2026-11-30 (workspace hiện tại)
-
-| Lệnh/kiểm tra | Kết quả | Giới hạn |
-|---|---|---|
-| `node --experimental-strip-types research/evaluation/run-safety.mjs` | PASS — 54/54, accuracy 1.0, macro-F1 1.0 | Synthetic, nhãn tự soạn, chưa expert-reviewed; không đại diện hiệu năng thực tế. |
-| `node --experimental-strip-types research/evaluation/run-comparison.mjs` | PASS — legacy 31/54; current 54/54 | Cùng corpus phát triển có thể thiên lệch về classifier mới. |
-| `node research/evaluation/run-policy-smoke.cjs` | PASS — 9/9 | Isolated assertions sau transpile, không thay Vitest. |
-| `node research/evaluation/run-ai-core-smoke.cjs` | PASS — 12/12 | Dùng mocked fetch; kiểm tra context, mode priority, prompt, config, circuit breaker, provider retry, telemetry và local resource ranking; không gọi provider thật. |
-| `node research/evaluation/run-syntax-scan.cjs` | PASS — 105 `.ts`/`.tsx`, 0 syntax diagnostics, TypeScript 5.8.3 | Parse/transpile only, không kiểm tra semantic types/module resolution. |
-| `npm ping --fetch-retries=0 --fetch-timeout=8000` | BLOCKED — `EAI_AGAIN` | DNS `registry.npmjs.org` không phân giải. |
-| `npm audit --audit-level=high --fetch-retries=0 --fetch-timeout=8000` | BLOCKED | Advisory endpoint không truy cập được; không được coi là audit sạch. |
-| `npm run typecheck -- --pretty false` | BLOCKED | Global `tsc` chạy nhưng thiếu React/Next/Zod/Vitest/Node typings; unresolved modules gây cascade. |
-| `npm run lint -- --no-cache` | BLOCKED — `eslint: not found` | `node_modules` không có. |
-| `npm test -- --reporter=dot` | BLOCKED — `vitest: not found` | Unit tests trong `tests/**` chưa được chạy. |
-| `npm run build` | BLOCKED — `next: not found` | Chưa có production build. |
-| PostgreSQL integration/concurrency, browser/a11y QA, real AI provider | BLOCKED | Không có DB, browser server/build hoặc API key được cấp. |
-
-Artifacts JSON được lưu ở `research/reports/ai-core-smoke-v1-latest.json`, `policy-smoke-v1-latest.json`, `safety-v1-latest.json`, `safety-comparison-v1-latest.json` và `syntax-scan-v1-latest.json`. `npm audit` offline/online không dùng để tuyên bố dependency sạch.

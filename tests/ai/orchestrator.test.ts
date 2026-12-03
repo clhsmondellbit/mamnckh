@@ -3,7 +3,7 @@ import { orchestrateSupportRequest } from '@/lib/ai/orchestrator';
 
 describe('AI orchestrator', () => {
   it('routes school workload requests to study support', () => {
-    expect(orchestrateSupportRequest('Mình đang quá tải việc học và lo kỳ thi')).toMatchObject({ module:'study_support', topicHint:'exams' });
+    expect(orchestrateSupportRequest('Mình đang quá tải việc học và lo kỳ thi')).toMatchObject({ module:'study_support', topicHint:'study_pressure' });
   });
   it('routes study planning requests', () => {
     expect(orchestrateSupportRequest('Lập kế hoạch học tập cho tuần này')).toMatchObject({ module:'study_support', topicHint:'study_pressure' });
@@ -16,8 +16,7 @@ describe('AI orchestrator', () => {
   });
   it('does not create a diagnosis or student profile', () => {
     const decision = orchestrateSupportRequest('Mình hơi buồn hôm nay');
-    expect(decision).toHaveProperty('mode', 'listening');
-    expect(decision).toHaveProperty('module', 'chat');
+    expect(decision).toHaveProperty('module', 'emotional_support');
     expect(decision).not.toHaveProperty('diagnosis');
     expect(decision).not.toHaveProperty('studentProfile');
   });

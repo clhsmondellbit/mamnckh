@@ -37,7 +37,7 @@ Thông tin cá nhân được AES-256-GCM mã hóa trước khi ghi vào các c�
 - Mọi khoảng thời gian chồng lấn của một hồ sơ bị từ chối khi tạo slot.
 - Slot được giữ ở trạng thái `reserved` trong khi appointment `pending`; được xem là lịch chỉ sau khi nhân sự `confirmed`.
 - Không có slot thì học sinh có thể gửi ngày và khung giờ tự do; đó là yêu cầu thủ công `pending`, không phải lịch đặt chắc chắn.
-- Học sinh có thể hủy/đề nghị đổi lịch bằng cancellation token; đổi lịch trở lại `pending`. Reschedule transaction khóa appointment và khóa contact `FOR SHARE` trước khi kiểm tra hồ sơ/giữ slot mới để giảm race với cập nhật hồ sơ.
+- Học sinh có thể hủy/đề nghị đổi lịch bằng cancellation token; đổi lịch trở lại `pending`.
 - Nhân sự chuyển `pending → confirmed/rejected`; `confirmed → completed`. Trạng thái terminal không được xác nhận lại.
 
 ## Verification procedure
@@ -68,9 +68,3 @@ Các yêu cầu `completed`, `cancelled`, `rejected` được xóa sau 90 ngày 
 - Mỗi tài khoản nhân sự dùng email riêng, mật khẩu băm scrypt, cookie HMAC; DB kiểm tra vai trò, trạng thái active, hồ sơ được phân công và session version mỗi request. Đổi mật khẩu/quyền/phân công hoặc vô hiệu hóa tài khoản đều thu hồi phiên cũ.
 - Khi sửa hoặc ngừng công khai hồ sơ nhân sự, tài khoản Teacher/School Counselor gắn hồ sơ bị tự động vô hiệu hóa; sau khi hồ sơ xác minh lại, Admin cần kích hoạt lại tài khoản có chủ đích.
 - Giáo viên/nhân sự tư vấn chỉ mở/đóng lịch và xử lý yêu cầu của hồ sơ được gán. Lịch mở phải ở tương lai và không chồng thời gian với lịch đang mở/được giữ.
-
-## Giới hạn vận hành hiện tại — 2026-11-30
-
-- Không có notification, SMS/email/push hoặc calendar sync; nhân sự phải theo dõi queue. Không có guarantee thời gian tiếp nhận.
-- Booking/authorization logic được review từ source nhưng chưa chạy PostgreSQL integration/concurrency test trong workspace; cần chạy trên staging trước khi nhập dữ liệu thật.
-- RED safety path không tạo ticket thường và không tự chuyển transcript; học sinh được hướng dẫn tìm người lớn gần đó/dịch vụ khẩn cấp địa phương.

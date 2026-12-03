@@ -59,24 +59,3 @@ Retention helper xóa appointment `completed/cancelled/rejected` sau 90 ngày k�
 ## 10. Limits
 
 Chưa có CMS kiến thức, RAG, notifications/push/reminders, PWA, real-time video/chat, schedule sync với calendar của giáo viên, staff SSO/MFA, shared Redis rate-limit, multi-instance test, observability integration hoặc key rotation tự động. `next@16.3.8` còn là release blocker ghi trong `SECURITY_AUDIT.md`.
-
-## 11. Safety classifier và history boundary (cập nhật 2026-11-30)
-
-`classifySafety()` nhận tin nhắn hiện tại cùng một mảng user-turn gần đây. Nó chuẩn hóa tiếng Việt và áp dụng rule/context heuristics có giới hạn; không gọi LLM để quyết định thay thế deterministic path. API chỉ nhận `role: 'user'` trong history. Frontend đã được sửa để lọc assistant messages trước khi gửi, giới hạn tối đa 8 user turns và 400 ký tự mỗi lượt. Context continuity hiện chỉ xem tối đa bốn lượt user gần nhất và chỉ có thể nâng GREEN lên YELLOW; không thể hạ RED.
-
-Output validation trong `lib/safety/policy.ts` là một lớp kiểm tra xác định với danh sách mẫu hạn chế. Không coi regex guardrail là bộ kiểm duyệt đầy đủ hoặc bằng chứng an toàn tổng quát.
-
-## 12. AI Core modularization — cập nhật 2026-11-30
-
-- `lib/ai/modes.ts` định nghĩa 8 mode: listening, reflection, problem_analysis, decision_support, communication, study_support, resource_guidance, human_support. Intent rõ trong message hiện tại được ưu tiên hơn topic chip. Đây là intent routing rule-based, không phải LLM classifier.
-- `lib/ai/context.ts` lọc user-authored turns và áp giới hạn 8 lượt, 600 ký tự mỗi lượt, tổng 2.400 ký tự; context chỉ tồn tại trong request, không persist. Token estimator là ước lượng thô.
-- `lib/ai/prompt.ts` phân lớp safety/style/mode/module/topic/metadata; `escalationInstructions` dạng free text không còn được đưa vào model prompt. School metadata được giới hạn và đánh dấu là data.
-- `lib/ai/provider-config.ts` giữ OpenRouter mặc định và cho phép `openai-compatible`; credentials chỉ đọc phía server. Remote production URL phải HTTPS.
-- `lib/ai/openrouter.ts` thực hiện chat completions, no-store, redirect error, timeout bao gồm body read, tối đa một retry cho lỗi mạng/transient status, response body cap 256 KiB, output cap 8.000 ký tự và bỏ reasoning tag `<think>`. Đây không phải tool-calling/streaming adapter.
-- `lib/ai/circuit-breaker.ts` mở sau 3 failure và cooldown 30 giây; trạng thái process-local. `lib/ai/telemetry.ts` chỉ lưu bộ đếm, latency buckets và token estimates trong process; không lưu text, IP hoặc session ID; chưa có external metrics sink.
-- Deterministic safety RED bỏ qua provider; AI safety model chỉ có thể nâng level. Output validator là regex/rule-based và không phải bảo đảm an toàn.
-
-## 13. Knowledge retrieval và School Support lock
-
-- `lib/resources/search.ts` xếp hạng tìm kiếm local theo match ở tiêu đề, tóm tắt, topic và nội dung; yêu cầu mọi token query xuất hiện. Corpus hiện chỉ có vài tài nguyên tĩnh, không có verified source URL/license/reviewer/version governance nên không gọi đây là RAG.
-- `rescheduleAppointment()` khóa appointment rồi khóa contact bằng `FOR SHARE` trước khi kiểm tra trạng thái và giữ slot mới, giảm race với việc admin cập nhật/thu hồi hồ sơ. Đây là thay đổi source chưa được chạy trên PostgreSQL trong môi trường này.
